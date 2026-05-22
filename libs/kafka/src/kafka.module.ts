@@ -1,0 +1,37 @@
+import { DynamicModule, Module } from '@nestjs/common';
+import { KAFKA_BROKER, KAFKA_CLIENT_ID } from './constants/kafka.constants';
+import { ClientsModule, Transport } from '@nestjs/microservices';
+
+
+export const KAFKA_SERVICE = 'KAFKA_SERVICE';
+
+@Module({
+ 
+})
+export class KafkaModule {
+  static register(consumerGroup?: string): DynamicModule {
+    return {
+      module: KafkaModule,
+      imports: [
+        ClientsModule.register([
+          {
+            name: KAFKA_SERVICE,
+            transport: Transport.KAFKA,
+            options: {
+              client: {
+                clientId: KAFKA_CLIENT_ID,
+                brokers: [KAFKA_BROKER],
+              },
+              consumer: {
+                groupId: consumerGroup ?? KAFKA_CLIENT_ID,
+              },
+            },
+          },
+        ]),
+      ],
+      exports: [
+        ClientsModule,
+      ],
+    };
+  }
+}
